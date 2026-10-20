@@ -1,13 +1,13 @@
 export const titles = {
-  inicio: "Resumen general",
   facturas: "Facturas",
   clientes: "Clientes",
-  servicios: "Servicios",
+  servicios: "Catálogo de servicios",
+  seguimiento: "Seguimiento",
 };
 export const captions = {
-  inicio: "Una vista clara de tu negocio, para seguir creciendo.",
-  facturas: "Cada factura en su lugar. Cada cobro bajo control.",
-  clientes: "Las relaciones que hacen crecer tu negocio.",
-  servicios: "Todo lo que ofreces, organizado en un solo catálogo.",
+  facturas: "Consulta y administra facturas, partidas e impuestos.",
+  clientes: "Administra los datos fiscales de emisores y receptores.",
+  servicios: "Consulta servicios, precios y características del catálogo.",
+  seguimiento: "Revisa los eventos de cada factura y las solicitudes procesadas.",
 };
-export const tabs = ["inicio", "facturas", "clientes", "servicios"];
+export const tabs = ["facturas", "clientes", "servicios", "seguimiento"];

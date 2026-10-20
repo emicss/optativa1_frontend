@@ -1,47 +1,10 @@
-import Modal from "../ui/Modal.jsx";
-import InvoiceForm from "./InvoiceForm.jsx";
-import InvoiceDetails from "./InvoiceDetails.jsx";
-import ClientDetails from "../clients/ClientDetails.jsx";
-import ServiceDetails from "../services/ServiceDetails.jsx";
-const titles = {
-  create: "Nueva factura",
-  invoice: "Detalle de factura",
-  client: "Detalle del cliente",
-  service: "Detalle del servicio",
-};
-export default function BillingDialog({
-  dialog,
-  invoices,
-  onClose,
-  onSave,
-  onCreate,
-  onViewInvoices,
-}) {
+import Modal from '../ui/Modal.jsx';
+import InvoiceForm from './InvoiceForm.jsx';
+import InvoiceDetails from './InvoiceDetails.jsx';
+export default function BillingDialog({ dialog, model, onClose, onSave }) {
   if (!dialog) return null;
-  return (
-    <Modal title={titles[dialog.type]} onClose={onClose}>
-      {dialog.type === "create" && (
-        <InvoiceForm
-          initialClient={dialog.client}
-          initialService={dialog.service}
-          onCancel={onClose}
-          onSave={onSave}
-        />
-      )}
-      {dialog.type === "invoice" && (
-        <InvoiceDetails item={dialog.item} onClose={onClose} />
-      )}
-      {dialog.type === "client" && (
-        <ClientDetails
-          item={dialog.item}
-          invoices={invoices}
-          onViewInvoices={onViewInvoices}
-          onCreate={onCreate}
-        />
-      )}
-      {dialog.type === "service" && (
-        <ServiceDetails item={dialog.item} onCreate={onCreate} />
-      )}
-    </Modal>
-  );
+  const invoice = model.invoices.find(item => item.factura_id === dialog.invoiceId);
+  return <Modal key={dialog.type + (dialog.invoiceId || "")} title={dialog.type === 'create' ? 'Nueva factura' : 'Detalle de factura'} onClose={onClose}>
+    {dialog.type === 'create' ? <InvoiceForm clients={model.clients} services={model.services} taxes={model.taxes} initialClient={dialog.client} initialService={dialog.service} onCancel={onClose} onSave={onSave}/> : invoice ? <InvoiceDetails key={invoice.factura_id} item={invoice} clients={model.clients} services={model.services} taxes={model.taxes} events={model.events} onValidate={model.validateInvoice} onStamp={model.stampInvoice} onCancelInvoice={model.cancelInvoice} onClose={onClose}/> : <p>Esta factura ya no está disponible.</p>}
+  </Modal>;
 }

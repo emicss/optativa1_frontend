@@ -1,50 +1,87 @@
-import { useEffect, useState } from "react";
-import { clients, services, seedInvoices } from "../data/demo.js";
-import { createDraft } from "../utils/invoices.js";
-const STORAGE_KEY = "folio-billing-demo";
-function readInvoices() {
-  try {
-    const data = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
-    const valid =
-      Array.isArray(data) &&
-      data.length &&
-      data.every(
-        (item) =>
-          typeof item.id === "string" &&
-          clients.some((client) => client.id === item.client) &&
-          ["Pagada", "Pendiente", "Vencida", "Borrador"].includes(
-            item.status,
-          ) &&
-          /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
-          /^\d{4}-\d{2}-\d{2}$/.test(item.due) &&
-          Array.isArray(item.lines) &&
-          item.lines.length &&
-          item.lines.every(
-            (line) =>
-              services.some((service) => service.id === line.service) &&
-              Number.isInteger(line.qty) &&
-              line.qty > 0,
-          ),
-      );
-    return valid ? data : seedInvoices;
-  } catch {
-    return seedInvoices;
-  }
-}
+import { useEffect, useRef, useState } from "react";
+import {
+  applyBillingAction,
+  createInitialBillingState,
+} from "../utils/invoices.js";
+import { api, mergeNoSql, syncNoSql } from "../data/api.js";
+import { USAR_AWS } from "../config.js";
+
 export default function useInvoices() {
-  const [invoices, setInvoices] = useState(readInvoices);
+  const [state, setState] = useState(() => createInitialBillingState());
+  const current = useRef(state);
+  const [backendError, setBackendError] = useState("");
+  const [syncError, setSyncError] = useState("");
+
   useEffect(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(invoices));
-    } catch {
-      /* Se conservan en memoria si el navegador bloquea storage. */
+    if (!USAR_AWS) return;
+    let active = true;
+    (async () => {
+      try {
+        const grouped = await api.estado();
+        if (!active) return;
+        const merged = mergeNoSql(current.current, grouped);
+        current.current = merged;
+        setState(merged);
+      } catch {
+        if (active)
+          setBackendError(
+            "No se pudieron leer idempotencia/eventos de DynamoDB.",
+          );
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function run(type, payload) {
+    const base = current.current;
+    const transaction = applyBillingAction(base, { type, payload });
+    if (transaction.result.ok) {
+      current.current = transaction.state;
+      setState(transaction.state);
+      if (USAR_AWS) {
+        // Persistencia en segundo plano de eventos/idempotencia.
+        syncNoSql(base, transaction.state)
+          .then((result) => {
+            if (result.errors.length)
+              setSyncError(
+                "No se guardaron algunos eventos/idempotencia en DynamoDB.",
+              );
+          })
+          .catch(() =>
+            setSyncError(
+              "No se guardaron algunos eventos/idempotencia en DynamoDB.",
+            ),
+          );
+      }
     }
-  }, [invoices]);
-  function saveDraft(data) {
-    setInvoices((previous) => [createDraft(data, previous), ...previous]);
+    return transaction.result;
   }
+
   return {
-    invoices,
-    saveDraft,
+    ...state,
+    backendError,
+    syncError,
+    clearSyncError: () => setSyncError(""),
+    clearBackendError: () => setBackendError(""),
+    createInvoice: (payload) => run("CREATE_INVOICE", payload),
+    validateInvoice: (factura_id) => run("VALIDATE_INVOICE", { factura_id }),
+    stampInvoice: (factura_id, idempotency_key) =>
+      run("STAMP_INVOICE", { factura_id, idempotency_key }),
+    cancelInvoice: (factura_id, reason) =>
+      run("CANCEL_INVOICE", { factura_id, reason }),
+    addClient: (payload) => run("ADD_CLIENT", payload),
+    addService: (payload) => run("ADD_SERVICE", payload),
+    assignCharacteristic: (
+      servicio_id,
+      caracteristica_id,
+      valor_caracteristica,
+    ) =>
+      run("ASSIGN_CHARACTERISTIC", {
+        servicio_id,
+        caracteristica_id,
+        valor_caracteristica,
+      }),
   };
 }

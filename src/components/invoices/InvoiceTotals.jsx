@@ -1,22 +1,11 @@
-import { money } from "../../utils/format.js";
-import { tax, roundMoney } from "../../utils/invoices.js";
-export default function InvoiceTotals({ subtotal }) {
-  return (
-    <div className="total-summary">
-      <p>
-        <span>Subtotal</span>
-        <strong>{money(subtotal)}</strong>
-      </p>
-      <p>
-        <span>IVA (16%)</span>
-        <strong>{money(tax(subtotal))}</strong>
-      </p>
-      <p className="grand-total">
-        <span>Total</span>
-        <strong>
-          {money(roundMoney(subtotal + tax(subtotal)))} <small>MXN</small>
-        </strong>
-      </p>
-    </div>
-  );
+import { money } from '../../utils/format.js';
+export default function InvoiceTotals({ summary, taxes }) {
+  return <div className="total-summary">
+    <p><span>Subtotal</span><strong>{money(summary.subtotal)}</strong></p>
+    {summary.impuestos.map(row => {
+      const tax = taxes.find(item => item.impuesto_id === row.impuesto_id);
+      return <p key={row.impuesto_id}><span>{tax?.nombre || row.impuesto_id} · {row.tipo === 'RETENCION' ? 'Retención' : 'Traslado'}{tax ? ` (${(tax.tasa * 100).toLocaleString('es-MX')}%)` : ''}</span><strong>{row.tipo === 'RETENCION' ? '−' : '+'}{money(row.monto_retenido_o_trasladado)}</strong></p>;
+    })}
+    <p className="grand-total"><span>Total</span><strong>{money(summary.total)} <small>MXN</small></strong></p>
+  </div>;
 }

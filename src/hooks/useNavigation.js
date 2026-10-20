@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { tabs } from "../data/navigation.js";
 function readSection() {
   const section = location.hash.slice(1);
-  return tabs.includes(section) ? section : "inicio";
+  return tabs.includes(section) ? section : "facturas";
 }
 export default function useNavigation() {
   const [view, setView] = useState(() => ({

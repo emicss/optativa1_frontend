@@ -17,20 +17,15 @@ export default function AppLayout({
         section={section}
         invoices={invoices}
         onNavigate={onNavigate}
-        onCreate={onCreate}
         onLogout={onLogout}
       />
       <main className="dashboard">
-        <Topbar email={email} section={section} />
+        <Topbar section={section} />
         <div className="dashboard-content">
           <PageHeading section={section} onCreate={onCreate} />
           {children}
           <footer className="dashboard-footer">
-            <span>
-              <span className="status-dot" /> Datos de ejemplo para explorar el
-              diseño
-            </span>
-            <span>Folio · Facturación más simple</span>
+            <span>Sin emisión fiscal real</span>
           </footer>
         </div>
       </main>

@@ -4,21 +4,15 @@ export default function PageHeading({ section, onCreate }) {
   return (
     <div className="page-heading">
       <div>
-        <span className="eyebrow">
-          {section === "inicio"
-            ? "CADA NÚMERO CUENTA UNA HISTORIA"
-            : "TU NEGOCIO, BIEN ORGANIZADO"}
-        </span>
-        <h1>
-          {titles[section]}
-          <span>.</span>
-        </h1>
+        <h1>{titles[section]}</h1>
         <p className="muted">{captions[section]}</p>
       </div>
-      <button className="button primary" onClick={onCreate}>
-        <Icon name="plus" size={18} />
-        Nueva factura
-      </button>
+      {section === "facturas" && (
+        <button className="button primary" onClick={onCreate}>
+          <Icon name="plus" size={18} />
+          Nueva factura
+        </button>
+      )}
     </div>
   );
 }

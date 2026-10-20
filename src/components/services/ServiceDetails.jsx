@@ -1,31 +1,75 @@
-import ServiceTags from "./ServiceTags.jsx";
-import Icon from "../ui/Icon.jsx";
 import { money } from "../../utils/format.js";
-export default function ServiceDetails({ item, onCreate }) {
+import CharacteristicForm from "./CharacteristicForm.jsx";
+
+export default function ServiceDetails({
+  item,
+  characteristics,
+  serviceCharacteristics,
+  onAssignCharacteristic,
+  onCreate,
+}) {
+  const assignments = serviceCharacteristics.filter(
+    (entry) => String(entry.servicio_id) === String(item.servicio_id),
+  );
   return (
-    <div className="entity-detail">
-      <span className={"service-symbol " + item.color}>
-        <Icon name={item.icon} size={26} />
-      </span>
-      <h3>{item.name}</h3>
-      <p className="modal-description">{item.description}</p>
-      <dl>
-        <dt>Categoría</dt>
-        <dd>{item.category}</dd>
-        <dt>Precio por {item.unit}</dt>
-        <dd>{money(item.price)} + IVA</dd>
+    <div className="catalog-detail">
+      <div className="catalog-service-heading">
+        <span className="catalog-code">{item.sku}</span>
+        <h3>{item.descripcion}</h3>
+      </div>
+      <dl className="catalog-definition">
+        <dt>Clave SAT</dt>
+        <dd>{item.clave_sat}</dd>
+        <dt>Precio base</dt>
+        <dd>{money(item.precio_base)} MXN</dd>
       </dl>
-      <ServiceTags tags={item.tags} />
       <button
-        className="button primary full-width"
-        onClick={() =>
-          onCreate({
-            service: item.id,
-          })
-        }
+        className="button primary"
+        onClick={() => onCreate({ service: item.servicio_id })}
       >
-        Agregar a nueva factura <Icon name="plus" size={16} />
+        Agregar a nueva factura
       </button>
+      <h3 className="catalog-detail-heading">
+        Características asignadas{" "}
+        <span className="count-pill">{assignments.length}</span>
+      </h3>
+      {assignments.length ? (
+        <dl className="catalog-characteristics">
+          {assignments.map((entry) => {
+            const characteristic = characteristics.find(
+              (definition) =>
+                String(definition.caracteristica_id) ===
+                String(entry.caracteristica_id),
+            );
+            return (
+              <div key={entry.caracteristica_id}>
+                <dt>
+                  {characteristic?.nombre_caracteristica ??
+                    entry.caracteristica_id}
+                  <small>{characteristic?.tipo_dato}</small>
+                </dt>
+                <dd>
+                  {typeof entry.valor_caracteristica === "boolean"
+                    ? entry.valor_caracteristica
+                      ? "Sí"
+                      : "No"
+                    : String(entry.valor_caracteristica)}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : (
+        <p className="catalog-hint">
+          Este servicio aún no tiene características asignadas.
+        </p>
+      )}
+      <CharacteristicForm
+        serviceId={item.servicio_id}
+        characteristics={characteristics}
+        assignments={assignments}
+        onAssign={onAssignCharacteristic}
+      />
     </div>
   );
 }

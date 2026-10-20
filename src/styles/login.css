@@ -249,3 +249,28 @@
   color: #a4aba1;
   font-size: 11px;
 }
+
+/* Autenticación: errores y cambio login/registro */
+.form-error {
+  margin: 4px 0 0;
+  color: #b4231f;
+  font-size: 0.9rem;
+}
+.auth-switch {
+  margin-top: 18px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  text-align: center;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-button:hover {
+  opacity: 0.8;
+}
