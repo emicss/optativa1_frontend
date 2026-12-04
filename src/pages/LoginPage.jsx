@@ -1,26 +1,36 @@
 import { useState } from "react";
 import Icon from "../components/ui/Icon.jsx";
 import Brand from "../components/ui/Brand.jsx";
-export default function LoginPage({ onLogin }) {
+import { useAuth } from "../context/AuthContext.jsx";
+
+export default function LoginPage() {
+  const { login, loading, authError, clearAuthError } = useAuth();
   const [visible, setVisible] = useState(false);
-  function submit(event) {
+
+  async function submit(event) {
     event.preventDefault();
-    onLogin(new FormData(event.currentTarget).get("email"));
+    const form = new FormData(event.currentTarget);
+    try {
+      await login(form.get("email"), form.get("password"));
+    } catch {
+      /* El error ya se refleja mediante authError. */
+    }
   }
   return (
     <main className="login-page">
       <section className="login-story">
         <Brand />
         <div className="story-content">
-          <span className="eyebrow">TU NEGOCIO, BIEN ORGANIZADO.</span>
+          <span className="eyebrow">SISTEMA CLOUD HÍBRIDO DE FACTURACIÓN</span>
           <h1>
-            Tu trabajo vale.
+            Catálogo, carrito
             <br />
-            <em>Factúralo con claridad.</em>
+            <em>y auditoría fiscal.</em>
           </h1>
           <p>
-            Clientes, servicios y facturas en un mismo lugar. Menos pendientes,
-            más tiempo para hacer crecer tu negocio.
+            Autentícate para consultar el catálogo técnico, emitir facturas
+            timbradas CFDI 4.0, registrar pagos y auditar cada evento sobre AWS
+            Lambda, RDS y DynamoDB.
           </p>
           <div className="paper-scene" aria-hidden="true">
             <div className="paper paper-back"></div>
@@ -35,7 +45,7 @@ export default function LoginPage({ onLogin }) {
                 <span></span>
               </div>
               <div className="paper-bottom">
-                <span>ESTUDIO NORTE · MXN</span>
+                <span>CFDI 4.0 · MXN</span>
                 <Icon name="arrow" />
               </div>
             </div>
@@ -48,30 +58,42 @@ export default function LoginPage({ onLogin }) {
           </div>
         </div>
         <div className="story-footer">
-          <span>Facturación más simple.</span>
-          <span>© {new Date().getFullYear()} Folio</span>
+          <span>Idempotencia garantizada en cada transacción.</span>
+          <span>© {new Date().getFullYear()} CloudTech</span>
         </div>
       </section>
       <section className="login-form-section">
         <span className="top-tag">
-          <span className="status-dot"></span> TU ESPACIO DE FACTURACIÓN
+          <span className="status-dot"></span> ACCESO AL SISTEMA
         </span>
         <div className="login-form-wrap">
           <div className="welcome-icon">
             <Icon name="book" size={28} />
           </div>
-          <h2>Qué bueno verte.</h2>
+          <h2>Inicia sesión.</h2>
           <p className="muted">
-            Tu negocio te espera. Retoma el control de tu facturación.
+            Usa tus credenciales de RDS MySQL. Los roles se resuelven en el
+            backend; el cliente nunca simula permisos.
           </p>
-          <form onSubmit={submit}>
+          <form
+            onSubmit={(event) => {
+              clearAuthError();
+              submit(event);
+            }}
+          >
+            {authError && (
+              <div className="form-alert" role="alert">
+                <Icon name="warning" size={16} />
+                {authError}
+              </div>
+            )}
             <label htmlFor="email">Correo electrónico</label>
             <input
               autoFocus
               id="email"
               name="email"
               type="email"
-              placeholder="tu@ejemplo.com"
+              placeholder="admin@cloudtech.mx"
               autoComplete="username"
               required
             />
@@ -79,6 +101,7 @@ export default function LoginPage({ onLogin }) {
             <div className="password-field">
               <input
                 id="password"
+                name="password"
                 type={visible ? "text" : "password"}
                 placeholder="Escribe tu contraseña"
                 autoComplete="current-password"
@@ -96,19 +119,19 @@ export default function LoginPage({ onLogin }) {
                 <Icon name="eye" />
               </button>
             </div>
-            <button className="button primary login-submit" type="submit">
-              Entrar a mi espacio <Icon name="arrow" />
+            <button
+              className="button primary login-submit"
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? "Entrando…" : "Entrar al sistema"}{" "}
+              <Icon name="arrow" />
             </button>
           </form>
-          <div className="demo-note">
-            <span className="demo-label">DEMO</span>
-            <p>
-              Usa cualquier correo y contraseña para explorar. Este acceso es
-              solo una demostración.
-            </p>
-          </div>
         </div>
-        <span className="login-bottom">Más claridad en cada factura.</span>
+        <span className="login-bottom">
+          Idempotencia, RBAC y auditoría inmutable.
+        </span>
       </section>
     </main>
   );

@@ -1,6 +1,20 @@
-# Folio · React + Vite
+# CloudTech Facturación · React + Vite
 
-Prototipo visual de facturación con React, JSX y Vite. Incluye login de demostración, resumen, clientes, catálogo de servicios y creación de borradores.
+Frontend del Sistema Cloud Híbrido de Facturación, Catálogo de Servicios y
+Auditoría Fiscal. Consume la API real (FastAPI + Mangum sobre AWS Lambda /
+API Gateway, RDS MySQL y DynamoDB) descrita en las especificaciones técnicas
+del proyecto: autenticación JWT con RBAC, catálogo con 50 características por
+servicio, carrito temporal en DynamoDB, emisión/pago/cancelación de facturas
+con idempotencia, reportes fiscales y auditoría inmutable.
+
+## Configuración
+
+```sh
+cp .env.example .env
+```
+
+`VITE_API_BASE_URL` apunta al API Gateway. Por defecto usa el endpoint de las
+especificaciones (`https://bvw7s0kuu6.execute-api.us-east-1.amazonaws.com`).
 
 ## Desarrollo
 
@@ -11,57 +25,73 @@ npm install
 npm run dev
 ```
 
-Abre http://127.0.0.1:5173. Vite actualiza las vistas al guardar los archivos JSX. Usa cualquier correo válido y contraseña para entrar. La contraseña no se guarda ni se envía.
+Abre http://127.0.0.1:5173. Inicia sesión con una de las cuentas de prueba
+(contraseña maestra `CloudTech2026!`):
 
-Las pantallas usan datos de ejemplo y los borradores se conservan durante la sesión del navegador. No emiten facturas reales ni requieren una conexión con AWS.
+| Rol       | Correo                       |
+| --------- | ----------------------------- |
+| ADMIN     | admin@cloudtech.mx             |
+| CONTADOR  | contabilidad@cloudtech.mx      |
+| OPERADOR  | operaciones@cloudtech.mx       |
+| CLIENTE   | cliente@constructora.mx        |
 
-## API Flask opcional
+## Flujo de la aplicación (RBAC)
 
-Para trabajar con la API existente, inicia otra terminal:
+| Sección                         | Permiso requerido      |
+| -------------------------------- | ----------------------- |
+| Resumen general                  | Cualquier usuario        |
+| Catálogo de servicios (50 campos)| Cualquier usuario        |
+| Carrito (DynamoDB)                | Cualquier usuario        |
+| Clientes                          | ADMIN, CONTADOR, OPERADOR |
+| Facturas (emitir, pagar, cancelar)| según acción (ver `src/utils/permissions.js`) |
+| Reportes fiscales                 | ADMIN, CONTADOR          |
+| Auditoría inmutable               | ADMIN, CONTADOR          |
+| Administración (altas, SP9)       | ADMIN                     |
 
-```sh
-python -m pip install -r requirements.txt
-python app.py
-```
+Cada emisión de factura y registro de pago envía un header
+`Idempotency-Key` (UUID v4) para evitar cobros duplicados, siguiendo la
+sección 3.A de las especificaciones.
 
-Vite redirige las peticiones `/api` a Flask en el puerto 5000. El endpoint existente se configura mediante `AWS_API_URL`; el prototipo visual aún no lo consume.
-
-## Compilar y servir
+## Compilar y desplegar
 
 ```sh
 npm run build
-python app.py
 ```
 
-Flask sirve `dist/` en http://127.0.0.1:5000. Vuelve a ejecutar `npm run build` después de modificar el frontend. Para revisar únicamente el frontend compilado también puedes usar `npm run preview` (puerto 4173).
+Genera `dist/` como archivos estáticos (HTML/CSS/JS), listos para alojarse en
+un bucket **Amazon S3** con *Static Website Hosting* o detrás de
+**CloudFront**, sin requerir un servidor Node.js en producción. Usa
+`npm run preview` para revisar el build localmente (puerto 4173).
 
 ## Organización
 
 ```text
 src/
-  App.jsx                 # Selección entre login y espacio de facturación
-  main.jsx                # Entrada de React
-  pages/                  # Login, inicio, facturas, clientes y servicios
+  App.jsx                 # Selección entre login y espacio de trabajo
+  main.jsx                # Entrada de React + providers (Auth, Toast, Cart)
+  config.js                # URL base de la API
+  api/                      # Cliente HTTP + módulos por recurso (auth, servicios,
+                             #   clientes, carrito, facturas, reportes, auditoría)
+  context/                  # AuthContext (RBAC), CartContext, ToastContext
+  pages/                    # Resumen, servicios, carrito, clientes, facturas,
+                             #   reportes, auditoría, administración, login
   components/
-    ui/                   # Iconos, modal, búsqueda, filtros, estados, métricas
-    layout/               # Menú, encabezados y composición de pantallas
-    invoices/             # Tabla, formulario, detalle y totales
-    clients/              # Tarjeta, identidad y detalle del cliente
-    services/             # Tarjeta, características y detalle del servicio
-  hooks/                  # Sesión demo, navegación y borradores
-  data/                   # Datos de ejemplo y etiquetas de navegación
-  utils/                  # Formato, importes y creación de borradores
-  styles/                 # Base, login, estructura y facturación
+    ui/                      # Iconos, modal, búsqueda, filtros, estados, spinner
+    layout/                  # Sidebar/Topbar RBAC-aware, composición de pantallas
+    invoices/                # Tabla, emisión, timbrado CFDI, pagos, cancelación
+    services/                 # Detalle de 50 características, ajuste de tarifa
+  hooks/                     # useApi (fetch genérico), navegación por hash
+  data/                      # Navegación y agrupación de campos del catálogo
+  utils/                     # Formato, permisos RBAC, Idempotency-Key
+  styles/                    # Base, login, layout, facturación, workspace
 ```
-
-React y React DOM son dependencias npm. Los archivos `.jsx` se compilan con Vite; no se utiliza HTM ni se carga React desde un CDN. Las fuentes de Google son opcionales y tienen alternativas locales.
 
 ## Verificación
 
 ```sh
-npm test
 npm run build
 npm run format:check
 ```
 
-`npm run format` aplica el formato del proyecto. `dist/`, `node_modules/` y los archivos locales del IDE se excluyen de Git.
+`npm run format` aplica el formato del proyecto. `dist/`, `node_modules/`,
+`.env` y los archivos locales del IDE se excluyen de Git.

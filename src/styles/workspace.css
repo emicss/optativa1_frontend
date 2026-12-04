@@ -1,0 +1,380 @@
+/* Estilos para los componentes del Sistema Cloud Híbrido de Facturación
+   (catálogo técnico, carrito, facturación, reportes, auditoría y admin). */
+
+.mono {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* ---------- Toasts ---------- */
+.toast-stack {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 60;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1c2b24;
+  color: #f1f4ee;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 10px 30px #0003;
+  max-width: 360px;
+}
+.toast-success {
+  border-left: 3px solid #7bbf6a;
+}
+.toast-error {
+  border-left: 3px solid #d46a5f;
+}
+.toast-info {
+  border-left: 3px solid #6aa7d4;
+}
+.toast button {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ---------- Alerts / Spinner ---------- */
+.form-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fbeeec;
+  color: #a5433a;
+  border: 1px solid #f0d4d0;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.spinner-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 18px 0;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #d9e2d3;
+  border-top-color: var(--green);
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #eef1ea;
+  color: #4a5c42;
+}
+.category-badge {
+  background: #e8eef7;
+  color: #395a85;
+}
+.level-vip {
+  background: #fbe9d7;
+  color: #a1642a;
+}
+.level-oro {
+  background: #faf1cf;
+  color: #8a7318;
+}
+.level-plata {
+  background: #e9edf0;
+  color: #596a74;
+}
+.level-estandar {
+  background: #eef1ea;
+  color: #4a5c42;
+}
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  background: #eef3ea;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* ---------- Generic data tables ---------- */
+.service-table-wrap {
+  overflow-x: auto;
+}
+.service-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.service-table th {
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #93a187;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.service-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #eef1ea;
+  vertical-align: middle;
+}
+.service-table tbody tr:hover {
+  background: #f8faf6;
+}
+.button.small {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.date-range {
+  flex: 1;
+}
+
+/* ---------- Service detail accordion ---------- */
+.service-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+.service-detail-head h3 {
+  margin: 6px 0 2px;
+}
+.service-price {
+  font-size: 20px;
+  color: var(--green);
+}
+.accordion {
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.accordion-item + .accordion-item {
+  border-top: 1px solid var(--border);
+}
+.accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fafbf8;
+  border: 0;
+  padding: 13px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #38493c;
+  text-align: left;
+}
+.accordion-trigger span {
+  flex: 1;
+}
+.accordion-trigger[aria-expanded="true"] svg:last-child {
+  transform: rotate(90deg);
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  padding: 14px 16px 16px;
+  margin: 0;
+}
+.field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.field-row dt {
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+  color: #9eaa90;
+  text-transform: uppercase;
+}
+.field-row dd {
+  margin: 0;
+  font-size: 13px;
+  color: #324231;
+}
+
+/* ---------- JSON viewer (CFDI timbrado) ---------- */
+.json-viewer {
+  position: relative;
+  background: #0f1a15;
+  border-radius: 10px;
+  margin: 10px 0 18px;
+}
+.json-viewer pre {
+  margin: 0;
+  padding: 16px;
+  color: #c9f0d1;
+  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.copy-json {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #9fd9ac;
+}
+.copy-json:hover {
+  background: #17271f;
+  color: #d4ffda;
+}
+
+/* ---------- Audit log ---------- */
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.audit-row {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.audit-row-trigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 170px 1fr 170px 110px 20px;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  text-align: left;
+}
+.audit-row-trigger:hover {
+  background: #f8faf6;
+}
+.audit-user {
+  color: #44584a;
+}
+.audit-action {
+  font-weight: 600;
+  color: #37492f;
+}
+.audit-detail {
+  background: #fafbf8;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Forms ---------- */
+textarea {
+  width: 100%;
+  border: 1px solid #dce2da;
+  border-radius: 9px;
+  padding: 14px 15px;
+  background: #fff;
+  color: #233c31;
+  font: inherit;
+  resize: vertical;
+}
+textarea:focus {
+  outline: none;
+  border-color: #477e64;
+  box-shadow: 0 0 0 3px #477e6415;
+}
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.readonly-lines .editable-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 2px;
+  border-bottom: 1px dashed var(--border);
+}
+
+/* ---------- Dashboard extras ---------- */
+.compact-stats {
+  margin-bottom: 18px;
+}
+.identity-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.identity-cell small {
+  color: var(--muted);
+}
+
+/* ---------- Login extras ---------- */
+.demo-account-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.demo-account-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  background: #f5f7f0;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+.demo-account-list strong {
+  color: var(--green);
+}
+
+@media (max-width: 760px) {
+  .audit-row-trigger {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}

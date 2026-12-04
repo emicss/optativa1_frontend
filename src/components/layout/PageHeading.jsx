@@ -1,13 +1,12 @@
-import Icon from "../ui/Icon.jsx";
 import { titles, captions } from "../../data/navigation.js";
-export default function PageHeading({ section, onCreate }) {
+export default function PageHeading({ section, actions }) {
   return (
     <div className="page-heading">
       <div>
         <span className="eyebrow">
           {section === "inicio"
-            ? "CADA NÚMERO CUENTA UNA HISTORIA"
-            : "TU NEGOCIO, BIEN ORGANIZADO"}
+            ? "AWS LAMBDA · API GATEWAY · RDS · DYNAMODB"
+            : "SISTEMA CLOUD HÍBRIDO DE FACTURACIÓN"}
         </span>
         <h1>
           {titles[section]}
@@ -15,10 +14,7 @@ export default function PageHeading({ section, onCreate }) {
         </h1>
         <p className="muted">{captions[section]}</p>
       </div>
-      <button className="button primary" onClick={onCreate}>
-        <Icon name="plus" size={18} />
-        Nueva factura
-      </button>
+      {actions}
     </div>
   );
 }

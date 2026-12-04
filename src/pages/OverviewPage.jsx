@@ -1,21 +1,38 @@
+import { useCallback, useEffect, useState } from "react";
 import MetricCard from "../components/ui/MetricCard.jsx";
 import Icon from "../components/ui/Icon.jsx";
 import InvoiceTable from "../components/invoices/InvoiceTable.jsx";
-import { clients, services } from "../data/demo.js";
+import Spinner from "../components/ui/Spinner.jsx";
+import useApi from "../hooks/useApi.js";
+import { listInvoices } from "../api/invoices.js";
+import { health } from "../api/auth.js";
+import { useCart } from "../context/CartContext.jsx";
 import { money } from "../utils/format.js";
-import { total } from "../utils/invoices.js";
-export default function OverviewPage({
-  invoices,
-  onNavigate,
-  onOpenInvoice,
-  onOpenService,
-}) {
-  const paid = invoices.filter((item) => item.status === "Pagada");
+
+export default function OverviewPage({ onNavigate, onOpenInvoice }) {
+  const fetcher = useCallback(() => listInvoices(), []);
+  const { data, loading } = useApi(fetcher, []);
+  const invoices = Array.isArray(data) ? data : data?.items || [];
+  const { count: cartCount } = useCart();
+  const [apiStatus, setApiStatus] = useState("checking");
+
+  useEffect(() => {
+    let active = true;
+    health()
+      .then(() => active && setApiStatus("ok"))
+      .catch(() => active && setApiStatus("down"));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const paid = invoices.filter((item) => item.estado === "PAGADA");
   const outstanding = invoices.filter((item) =>
-    ["Pendiente", "Vencida"].includes(item.status),
+    ["PENDIENTE", "PARCIAL"].includes(item.estado),
   );
-  const overdue = invoices.filter((item) => item.status === "Vencida");
-  const issued = invoices.filter((item) => item.status !== "Borrador");
+  const total = (item) => item.total || 0;
+  const issued = invoices;
+  if (loading) return <Spinner label="Consultando el estado del sistema…" />;
   return (
     <>
       <div className="overview-stats">
@@ -42,11 +59,18 @@ export default function OverviewPage({
             outstanding.length + " facturas por cobrar",
           ],
           [
-            "Clientes",
-            clients.length.toString().padStart(2, "0"),
-            "users",
+            "API Gateway",
+            apiStatus === "ok" ? "OK" : apiStatus === "down" ? "CAÍDA" : "…",
+            "shield",
+            apiStatus === "ok" ? "sage" : "sand",
+            "RDS · DynamoDB · Lambda",
+          ],
+          [
+            "Carrito",
+            String(cartCount).padStart(2, "0"),
+            "cart",
             "lilac",
-            "Relaciones que suman",
+            "Elementos en tu carrito temporal",
           ],
         ].map(([label, value, icon, color, note]) => (
           <MetricCard
@@ -73,7 +97,12 @@ export default function OverviewPage({
               Ver todas <Icon name="arrow" size={15} />
             </button>
           </div>
-          <InvoiceTable rows={invoices.slice(0, 5)} onOpen={onOpenInvoice} />
+          <InvoiceTable
+            rows={invoices.slice(0, 5)}
+            onOpen={onOpenInvoice}
+            onPay={() => onNavigate("facturas")}
+            onCancel={() => onNavigate("facturas")}
+          />
           <div className="panel-footer">
             <span>
               Mostrando {Math.min(invoices.length, 5)} de {invoices.length}{" "}
@@ -93,12 +122,16 @@ export default function OverviewPage({
             <div
               className="collection-ring"
               style={{
-                "--progress": (paid.length / issued.length) * 100 + "%",
+                "--progress":
+                  (issued.length ? (paid.length / issued.length) * 100 : 0) +
+                  "%",
               }}
             >
               <div>
                 <strong>
-                  {Math.round((paid.length / issued.length) * 100)}
+                  {issued.length
+                    ? Math.round((paid.length / issued.length) * 100)
+                    : 0}
                   <small>%</small>
                 </strong>
                 <span>facturas pagadas</span>
@@ -117,15 +150,15 @@ export default function OverviewPage({
             <span className="attention-mark">!</span>
             <div>
               <h3>
-                {overdue.length} factura{overdue.length !== 1 ? "s" : ""} por
-                revisar
+                {outstanding.length} factura
+                {outstanding.length !== 1 ? "s" : ""} por cobrar
               </h3>
-              <p>Hay pagos que superaron su fecha de vencimiento.</p>
+              <p>Facturas con saldo pendiente o pago parcial.</p>
               <button
                 className="text-button"
                 onClick={() =>
                   onNavigate("facturas", {
-                    filter: "Vencida",
+                    filter: "PENDIENTE",
                   })
                 }
               >
@@ -138,25 +171,15 @@ export default function OverviewPage({
       <section className="quick-services">
         <div>
           <span className="eyebrow">TU CATÁLOGO, A UN CLIC</span>
-          <h2>Lo que haces, tiene valor.</h2>
-          <p>Encuentra el servicio ideal para tu próxima factura.</p>
+          <h2>Consulta el catálogo técnico completo.</h2>
+          <p>50 características por servicio, agrupadas en 5 categorías.</p>
         </div>
-        <div className="service-mini-list">
-          {services.slice(0, 3).map((service) => (
-            <button key={service.id} onClick={() => onOpenService(service)}>
-              <span className={"metric-icon " + service.color}>
-                <Icon name={service.icon} />
-              </span>
-              <span>
-                <strong>{service.name}</strong>
-                <small>
-                  {money(service.price)} / {service.unit}
-                </small>
-              </span>
-              <Icon name="arrow" size={15} />
-            </button>
-          ))}
-        </div>
+        <button
+          className="button secondary"
+          onClick={() => onNavigate("servicios")}
+        >
+          Ir al catálogo <Icon name="arrow" size={15} />
+        </button>
       </section>
     </>
   );

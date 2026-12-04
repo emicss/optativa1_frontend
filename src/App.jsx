@@ -1,11 +1,7 @@
 import LoginPage from "./pages/LoginPage.jsx";
-import BillingWorkspace from "./components/layout/BillingWorkspace.jsx";
-import useDemoSession from "./hooks/useDemoSession.js";
+import Workspace from "./components/layout/BillingWorkspace.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
 export default function App() {
-  const { email, login, logout } = useDemoSession();
-  return email ? (
-    <BillingWorkspace email={email} onLogout={logout} />
-  ) : (
-    <LoginPage onLogin={login} />
-  );
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Workspace /> : <LoginPage />;
 }

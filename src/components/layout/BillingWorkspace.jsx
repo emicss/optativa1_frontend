@@ -1,99 +1,103 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import AppLayout from "./AppLayout.jsx";
 import BillingDialog from "../invoices/BillingDialog.jsx";
-import Toast from "../ui/Toast.jsx";
+import Icon from "../ui/Icon.jsx";
 import OverviewPage from "../../pages/OverviewPage.jsx";
 import InvoicesPage from "../../pages/InvoicesPage.jsx";
 import ClientsPage from "../../pages/ClientsPage.jsx";
 import ServicesPage from "../../pages/ServicesPage.jsx";
-import useInvoices from "../../hooks/useInvoices.js";
+import CartPage from "../../pages/CartPage.jsx";
+import ReportsPage from "../../pages/ReportsPage.jsx";
+import AuditPage from "../../pages/AuditPage.jsx";
+import AdminPage from "../../pages/AdminPage.jsx";
 import useNavigation from "../../hooks/useNavigation.js";
-export default function BillingWorkspace({ email, onLogout }) {
-  const { invoices, saveDraft } = useInvoices();
+import { useAuth } from "../../context/AuthContext.jsx";
+import { useCart } from "../../context/CartContext.jsx";
+import { useToast } from "../../context/ToastContext.jsx";
+import { tabPermissions } from "../../data/navigation.js";
+
+export default function BillingWorkspace() {
+  const { logout, can } = useAuth();
+  const { addItem } = useCart();
+  const toast = useToast();
   const { view, navigate } = useNavigation();
   const [dialog, setDialog] = useState(null);
-  const [notice, setNotice] = useState("");
-  const dismissNotice = useCallback(() => setNotice(""), []);
+  const [refreshToken, setRefreshToken] = useState(0);
+  const bump = () => setRefreshToken((value) => value + 1);
   const closeDialog = () => setDialog(null);
-  const create = (options = {}) =>
-    setDialog({
-      type: "create",
-      ...options,
-    });
-  const openInvoice = (item) =>
-    setDialog({
-      type: "invoice",
-      item,
-    });
-  const openClient = (item) =>
-    setDialog({
-      type: "client",
-      item,
-    });
-  const openService = (item) =>
-    setDialog({
-      type: "service",
-      item,
-    });
-  function save(data) {
-    saveDraft(data);
-    closeDialog();
-    navigate("facturas");
-    setNotice("Borrador de demostración guardado.");
+
+  const openInvoice = (item) => setDialog({ type: "invoice", item });
+  const openPay = (item) => setDialog({ type: "pay", item });
+  const openCancel = (item) => setDialog({ type: "cancel", item });
+  const openService = (item) => setDialog({ type: "service", item });
+  const openTarifa = (item) => setDialog({ type: "tarifa", item });
+  const checkout = (items) => setDialog({ type: "emit", cartItems: items });
+
+  async function addToCart(service) {
+    try {
+      await addItem(service.id_servicio, 1);
+      toast.success(`${service.nombre_servicio} agregado al carrito.`);
+      closeDialog();
+    } catch (err) {
+      toast.error(err.message || "No se pudo agregar al carrito.");
+    }
   }
-  function viewInvoices(clientName) {
-    navigate("facturas", {
-      query: clientName,
-    });
-    closeDialog();
-  }
+
+  const permission = tabPermissions[view.section];
+  const allowed = !permission || can(permission);
+
   return (
-    <>
-      <AppLayout
-        email={email}
-        section={view.section}
-        invoices={invoices}
-        onNavigate={navigate}
-        onCreate={() => create()}
-        onLogout={onLogout}
-      >
-        {view.section === "inicio" && (
-          <OverviewPage
-            invoices={invoices}
-            onNavigate={navigate}
-            onOpenInvoice={openInvoice}
-            onOpenService={openService}
-          />
-        )}
-        {view.section === "facturas" && (
-          <InvoicesPage
-            key={view.revision}
-            invoices={invoices}
-            initialQuery={view.query}
-            initialFilter={view.filter}
-            onOpenInvoice={openInvoice}
-          />
-        )}
-        {view.section === "clientes" && (
-          <ClientsPage
-            key={view.revision}
-            invoices={invoices}
-            onOpenClient={openClient}
-          />
-        )}
-        {view.section === "servicios" && (
-          <ServicesPage key={view.revision} onOpenService={openService} />
-        )}
-        <BillingDialog
-          dialog={dialog}
-          invoices={invoices}
-          onClose={closeDialog}
-          onSave={save}
-          onCreate={create}
-          onViewInvoices={viewInvoices}
+    <AppLayout section={view.section} onNavigate={navigate} onLogout={logout}>
+      {!allowed && (
+        <div className="empty-state">
+          <Icon name="shield" size={30} />
+          <h3>No tienes permisos para esta sección</h3>
+          <p>Tu rol actual no incluye acceso a esta funcionalidad.</p>
+        </div>
+      )}
+      {allowed && view.section === "inicio" && (
+        <OverviewPage onNavigate={navigate} onOpenInvoice={openInvoice} />
+      )}
+      {allowed && view.section === "servicios" && (
+        <ServicesPage
+          key={view.revision}
+          onOpenService={openService}
+          onAdjustTarifa={openTarifa}
         />
-      </AppLayout>
-      <Toast message={notice} onDismiss={dismissNotice} />
-    </>
+      )}
+      {allowed && view.section === "carrito" && (
+        <CartPage onCheckout={checkout} />
+      )}
+      {allowed && view.section === "clientes" && (
+        <ClientsPage key={view.revision} />
+      )}
+      {allowed && view.section === "facturas" && (
+        <InvoicesPage
+          key={view.revision}
+          initialQuery={view.query}
+          initialFilter={view.filter}
+          onOpenInvoice={openInvoice}
+          onPay={openPay}
+          onCancel={openCancel}
+          refreshToken={refreshToken}
+        />
+      )}
+      {allowed && view.section === "reportes" && <ReportsPage />}
+      {allowed && view.section === "auditoria" && <AuditPage />}
+      {allowed && view.section === "usuarios" && <AdminPage />}
+      <BillingDialog
+        dialog={dialog}
+        onClose={closeDialog}
+        onAddToCart={addToCart}
+        onInvoiceSaved={() => {
+          closeDialog();
+          navigate("facturas");
+          bump();
+        }}
+        onPaid={bump}
+        onCancelled={bump}
+        onTarifaUpdated={bump}
+      />
+    </AppLayout>
   );
 }

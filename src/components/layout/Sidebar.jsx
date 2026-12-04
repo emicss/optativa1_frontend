@@ -1,59 +1,58 @@
 import Icon from "../ui/Icon.jsx";
 import Brand from "../ui/Brand.jsx";
-import { titles, tabs } from "../../data/navigation.js";
-export default function Sidebar({
-  email,
-  section,
-  invoices,
-  onNavigate,
-  onCreate,
-  onLogout,
-}) {
+import { titles, icons, tabs, tabPermissions } from "../../data/navigation.js";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { useCart } from "../../context/CartContext.jsx";
+import { ROLE_LABELS } from "../../utils/permissions.js";
+
+export default function Sidebar({ section, onNavigate, onLogout }) {
+  const { user, can } = useAuth();
+  const { count } = useCart();
+  const visibleTabs = tabs.filter(
+    (tab) => !tabPermissions[tab] || can(tabPermissions[tab]),
+  );
+  const email = user?.email || "";
   return (
     <aside className="sidebar">
       <Brand />
       <div className="company-switch">
-        <span className="company-symbol">N</span>
+        <span className="company-symbol">C</span>
         <div>
-          <strong>Mi negocio</strong>
-          <small>Espacio de facturación</small>
+          <strong>CloudTech</strong>
+          <small>Facturación en la nube</small>
         </div>
-        <span className="company-chevron">⌄</span>
       </div>
       <div className="workspace-label">PRINCIPAL</div>
       <nav aria-label="Navegación principal">
-        {tabs.map((tab, index) => (
+        {visibleTabs.map((tab) => (
           <button
             key={tab}
             className={"nav-item " + (section === tab ? "active" : "")}
-            aria-label={tab === "inicio" ? "Inicio" : titles[tab]}
-            title={tab === "inicio" ? "Inicio" : titles[tab]}
+            aria-label={titles[tab]}
+            title={titles[tab]}
             aria-current={section === tab ? "page" : undefined}
             onClick={() => onNavigate(tab)}
           >
-            <Icon name={["grid", "file", "users", "book"][index]} />
-            <span className="nav-label">
-              {tab === "inicio" ? "Inicio" : titles[tab]}
-            </span>
-            {tab === "facturas" && (
-              <span className="nav-count">{invoices.length}</span>
+            <Icon name={icons[tab]} />
+            <span className="nav-label">{titles[tab]}</span>
+            {tab === "carrito" && count > 0 && (
+              <span className="nav-count">{count}</span>
             )}
           </button>
         ))}
       </nav>
       <div className="sidebar-tip">
         <span className="tip-icon">✦</span>
-        <h3>Tu negocio, en orden.</h3>
-        <p>Clientes, servicios y facturas conectados en un mismo lugar.</p>
-        <button onClick={onCreate}>
-          Crea una factura <Icon name="arrow" size={14} />
-        </button>
+        <h3>Sistema Cloud Híbrido</h3>
+        <p>Facturación, catálogo técnico y auditoría fiscal sobre AWS.</p>
       </div>
       <div className="profile">
-        <div className="avatar">{email[0].toUpperCase()}</div>
+        <div className="avatar">{email[0]?.toUpperCase() || "?"}</div>
         <div>
-          <strong>Mi cuenta</strong>
-          <span title={email}>{email}</span>
+          <strong>{user?.nombre_completo || "Mi cuenta"}</strong>
+          <span title={email}>
+            {email} · {ROLE_LABELS[user?.rol] || user?.rol}
+          </span>
         </div>
         <button
           className="icon-button"
